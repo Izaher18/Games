@@ -336,8 +336,11 @@
           drawCell(fieldCtx, x, y, cell, game.active.type, 0.22);
         });
       }
+      const lockPulse = game.grounded
+        ? 0.55 + 0.45 * (1 - Math.min(1, game.lockAcc / game.lockDelay))
+        : 1;
       Tetris.cellsOf(game.active).forEach(({ x, y }) => {
-        drawCell(fieldCtx, x, y, cell, game.active.type, 1);
+        drawCell(fieldCtx, x, y, cell, game.active.type, lockPulse);
       });
     }
 
