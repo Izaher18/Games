@@ -101,3 +101,35 @@ describe("Tetris.step", () => {
     assert.equal(events.locked, true);
   });
 });
+
+describe("Tetris.medal", () => {
+  it("returns null below bronze and the best tier earned above", () => {
+    assert.equal(Tetris.medal(0), null);
+    assert.equal(Tetris.medal(1999), null);
+    assert.equal(Tetris.medal(2000), "bronze");
+    assert.equal(Tetris.medal(5000), "silver");
+    assert.equal(Tetris.medal(9999), "silver");
+    assert.equal(Tetris.medal(10000), "gold");
+  });
+});
+
+describe("Tetris combo", () => {
+  it("builds a combo across consecutive clears", () => {
+    const state = Tetris.create({}, () => 0);
+    Tetris.start(state);
+    function clearBottom() {
+      for (let x = 0; x < 9; x += 1) state.grid[19][x] = "I";
+      state.grid[19][9] = null;
+      state.active = { type: "I", rotation: 1, x: 7, y: 16 };
+      Tetris.hardDrop(state, () => 0);
+      return Tetris.step(state, Tetris.CLEAR_FLASH, () => 0);
+    }
+    const first = clearBottom();
+    assert.equal(first.cleared, 1);
+    assert.equal(first.combo, 0);
+    const second = clearBottom();
+    assert.equal(second.cleared, 1);
+    assert.equal(second.combo, 1);
+    assert.ok(second.points > Tetris.LINE_SCORES[1] * state.level);
+  });
+});
