@@ -10,6 +10,8 @@
   };
   const FLASH_LIFE = 0.28;
   const RESTART_DELAY_MS = 400;
+  const LABEL_LIFE = 0.9;
+  const CLEAR_NAMES = ["", "Single", "Double", "Triple", "Tetris!"];
 
   const field = document.getElementById("field");
   const holdCanvas = document.getElementById("hold");
@@ -47,6 +49,7 @@
   let shareReset = 0;
   let shownStatus = null;
   let aiCooldown = 0;
+  let labels = [];
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function readStorage(key) {
@@ -77,11 +80,25 @@
     overAt = 0;
     flashUntil = 0;
     aiCooldown = 0;
+    labels = [];
     best = loadBest();
     bestAtStart = best;
     stageEl.classList.remove("is-shaking");
     syncSpeedButtons();
     renderChrome();
+  }
+
+  function pushClearLabels(events) {
+    if (!events.cleared) return;
+    const parts = [CLEAR_NAMES[events.cleared] || `${events.cleared} lines`];
+    if (events.backToBack) parts.unshift("Back-to-back");
+    if (events.combo > 0) parts.push(`Combo ×${events.combo}`);
+    if (events.points) parts.push(`+${events.points}`);
+    labels.push({
+      text: parts.join(" · "),
+      age: 0,
+      life: LABEL_LIFE,
+    });
   }
 
   function syncSpeedButtons() {
@@ -221,9 +238,17 @@
       }
       if (events.cleared) {
         noteClear(events.cleared);
+        pushClearLabels(events);
         trackBest();
       }
       if (events.over) noteOver();
+    }
+
+    if (!paused) {
+      labels = labels.filter((label) => {
+        label.age += elapsed;
+        return label.age < label.life;
+      });
     }
 
     draw();
@@ -281,6 +306,7 @@
       });
     }
 
+    drawLabels(cell);
     if (paused) drawPause(cell);
     if (game.status === "ready" && !paused) drawReady(cell);
     if (game.status === "over") drawOver(cell);
@@ -363,6 +389,26 @@
       ctx.fillText(line, field.width / 2, y);
     });
     ctx.restore();
+  }
+
+  function drawLabels(cell) {
+    labels.forEach((label) => {
+      const t = label.age / label.life;
+      const alpha = 1 - t;
+      const y = field.height * 0.35 - t * cell * 2.5;
+      fieldCtx.save();
+      fieldCtx.globalAlpha = alpha;
+      fieldCtx.fillStyle = "#fff";
+      fieldCtx.strokeStyle = "#1c1917";
+      fieldCtx.lineWidth = 5;
+      fieldCtx.lineJoin = "round";
+      fieldCtx.font = "800 22px 'Avenir Next', 'Segoe UI', sans-serif";
+      fieldCtx.textAlign = "center";
+      fieldCtx.textBaseline = "middle";
+      fieldCtx.strokeText(label.text, field.width / 2, y);
+      fieldCtx.fillText(label.text, field.width / 2, y);
+      fieldCtx.restore();
+    });
   }
 
   function drawReady() {
