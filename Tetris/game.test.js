@@ -53,19 +53,18 @@ describe("Tetris.hardDrop", () => {
 });
 
 describe("Tetris line clears", () => {
-  it("scores a single line clear and raises the level after ten lines", () => {
+  it("flashes a full row then scores after the clear delay", () => {
     const state = Tetris.create({}, () => 0);
     Tetris.start(state);
-    // Fill the bottom row except one cell, then drop an O... easier: fill row 19.
-    for (let x = 0; x < Tetris.WIDTH; x += 1) state.grid[19][x] = "I";
-    // Force a piece that will complete nothing on hard drop of empty - instead clear via lock helper path:
-    // Put active as a single-cell stand-in by filling 9 cells and locking a J that completes the line.
     for (let x = 0; x < 9; x += 1) state.grid[19][x] = "I";
     state.grid[19][9] = null;
-    state.active = { type: "I", rotation: 1, x: 7, y: 16 }; // vertical I covering x=9
-    // Vertical I cells at x=9 (origin 7 + 2).
+    state.active = { type: "I", rotation: 1, x: 7, y: 16 };
     const result = Tetris.hardDrop(state, () => 0);
-    assert.equal(result.cleared, 1);
+    assert.ok(result.clearing);
+    assert.deepEqual(result.clearing, [19]);
+    assert.equal(state.lines, 0);
+    const finished = Tetris.step(state, Tetris.CLEAR_FLASH, () => 0);
+    assert.equal(finished.cleared, 1);
     assert.equal(state.lines, 1);
     assert.ok(state.score >= 100);
   });

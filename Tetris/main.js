@@ -171,9 +171,9 @@
     else if (action === "hold") ok = Tetris.hold(game);
 
     if (result) {
-      noteClear(result.cleared);
       trackBest();
       beep(360, 0.05, "square");
+      if (result.cleared) noteClear(result.cleared);
       if (game.status === "over") noteOver();
     } else if (ok) {
       if (action === "soft") beep(260, 0.03, "triangle");
@@ -215,10 +215,13 @@
         }
       }
       const events = Tetris.step(game, elapsed);
-      if (events.locked) {
+      if (events.locked && !events.clearing) {
+        trackBest();
+        beep(340, 0.04, "square");
+      }
+      if (events.cleared) {
         noteClear(events.cleared);
         trackBest();
-        if (!events.cleared) beep(340, 0.04, "square");
       }
       if (events.over) noteOver();
     }
@@ -251,6 +254,19 @@
       for (let x = 0; x < Tetris.WIDTH; x += 1) {
         drawCell(fieldCtx, x, y, cell, game.grid[y][x], 1);
       }
+    }
+
+    if (game.clearing && !reduceMotion) {
+      const pulse = 0.55 + 0.45 * Math.sin((game.clearAcc / Tetris.CLEAR_FLASH) * Math.PI);
+      game.clearing.forEach((y) => {
+        fieldCtx.fillStyle = `rgba(255, 255, 255, ${pulse})`;
+        fieldCtx.fillRect(0, y * cell, field.width, cell);
+      });
+    } else if (game.clearing) {
+      game.clearing.forEach((y) => {
+        fieldCtx.fillStyle = "rgba(255, 255, 255, 0.85)";
+        fieldCtx.fillRect(0, y * cell, field.width, cell);
+      });
     }
 
     if (game.active) {

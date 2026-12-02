@@ -19,6 +19,7 @@
   const HEIGHT = 20;
   const NEXT_COUNT = 3;
   const LINE_SCORES = [0, 100, 300, 500, 800];
+  const CLEAR_FLASH = 0.22;
   const SPEEDS = {
     slow: { gravity: 1.0, lock: 0.55 },
     normal: { gravity: 0.8, lock: 0.5 },
@@ -144,6 +145,8 @@
       gravityAcc: 0,
       lockAcc: 0,
       grounded: false,
+      clearing: null,
+      clearAcc: 0,
     };
     refillNext(state, random);
     state.active = spawnPiece(takeNext(state, random));
@@ -176,23 +179,28 @@
     return state.baseGravity * levelFactor;
   }
 
-  function clearLines(state) {
-    const kept = state.grid.filter((row) => row.some((cell) => cell === null));
-    const cleared = HEIGHT - kept.length;
+  function fullRows(state) {
+    const rows = [];
+    for (let y = 0; y < HEIGHT; y += 1) {
+      if (state.grid[y].every((cell) => cell !== null)) rows.push(y);
+    }
+    return rows;
+  }
+
+  function applyClears(state, rows) {
+    if (!rows.length) return 0;
+    const skip = new Set(rows);
+    const kept = state.grid.filter((_, y) => !skip.has(y));
     while (kept.length < HEIGHT) kept.unshift(Array(WIDTH).fill(null));
     state.grid = kept;
-    if (!cleared) return 0;
+    const cleared = rows.length;
     state.lines += cleared;
     state.level = Math.floor(state.lines / 10) + 1;
     state.score += LINE_SCORES[cleared] * state.level;
     return cleared;
   }
 
-  function lockPiece(state, random = Math.random) {
-    cellsOf(state.active).forEach(({ x, y }) => {
-      if (y >= 0 && y < HEIGHT && x >= 0 && x < WIDTH) state.grid[y][x] = state.active.type;
-    });
-    const cleared = clearLines(state);
+  function spawnAfterLock(state, random) {
     state.holdUsed = false;
     state.active = spawnPiece(takeNext(state, random));
     state.gravityAcc = 0;
@@ -202,11 +210,28 @@
       state.status = "over";
       state.active = null;
     }
-    return { locked: true, cleared };
+  }
+
+  function lockPiece(state, random = Math.random) {
+    cellsOf(state.active).forEach(({ x, y }) => {
+      if (y >= 0 && y < HEIGHT && x >= 0 && x < WIDTH) state.grid[y][x] = state.active.type;
+    });
+    const rows = fullRows(state);
+    state.active = null;
+    state.gravityAcc = 0;
+    state.lockAcc = 0;
+    state.grounded = false;
+    if (rows.length) {
+      state.clearing = rows;
+      state.clearAcc = 0;
+      return { locked: true, cleared: 0, clearing: rows.slice() };
+    }
+    spawnAfterLock(state, random);
+    return { locked: true, cleared: 0, clearing: null };
   }
 
   function tryMove(state, dx, dy) {
-    if (state.status !== "playing" || !state.active) return false;
+    if (state.status !== "playing" || !state.active || state.clearing) return false;
     const next = { ...state.active, x: state.active.x + dx, y: state.active.y + dy };
     if (!fits(state, next)) return false;
     state.active = next;
@@ -225,7 +250,7 @@
   }
 
   function rotate(state, dir = 1) {
-    if (state.status !== "playing" || !state.active) return false;
+    if (state.status !== "playing" || !state.active || state.clearing) return false;
     const rotation = (state.active.rotation + dir + 4) % 4;
     for (let i = 0; i < KICKS.length; i += 1) {
       const [kx, ky] = KICKS[i];
@@ -251,7 +276,7 @@
   }
 
   function hardDrop(state, random = Math.random) {
-    if (state.status !== "playing" || !state.active) return null;
+    if (state.status !== "playing" || !state.active || state.clearing) return null;
     let distance = 0;
     while (tryMove(state, 0, 1)) distance += 1;
     state.score += distance * 2;
@@ -259,7 +284,7 @@
   }
 
   function hold(state, random = Math.random) {
-    if (state.status !== "playing" || !state.active || state.holdUsed) return false;
+    if (state.status !== "playing" || !state.active || state.holdUsed || state.clearing) return false;
     const current = state.active.type;
     if (state.hold) {
       state.active = spawnPiece(state.hold);
@@ -290,8 +315,23 @@
    * gravity, line clears, and whether a piece locked or the run ended.
    */
   function step(state, dt, random = Math.random) {
-    const events = { cleared: 0, locked: false, over: false };
-    if (state.status !== "playing" || !state.active) return events;
+    const events = { cleared: 0, locked: false, over: false, clearing: null };
+    if (state.status !== "playing") return events;
+
+    if (state.clearing) {
+      state.clearAcc += dt;
+      events.clearing = state.clearing.slice();
+      if (state.clearAcc >= CLEAR_FLASH) {
+        events.cleared = applyClears(state, state.clearing);
+        state.clearing = null;
+        state.clearAcc = 0;
+        spawnAfterLock(state, random);
+        if (state.status === "over") events.over = true;
+      }
+      return events;
+    }
+
+    if (!state.active) return events;
 
     state.gravityAcc += dt;
     const interval = gravityInterval(state);
@@ -306,7 +346,7 @@
       if (state.lockAcc >= state.lockDelay) {
         const result = lockPiece(state, random);
         events.locked = true;
-        events.cleared = result.cleared;
+        events.clearing = result.clearing;
         if (state.status === "over") events.over = true;
       }
     } else {
@@ -324,6 +364,7 @@
     SHAPES,
     TYPES,
     LINE_SCORES,
+    CLEAR_FLASH,
     create,
     start,
     cellsOf,
@@ -337,5 +378,6 @@
     grounded,
     step,
     gravityInterval,
+    fullRows,
   };
 });
