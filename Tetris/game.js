@@ -22,6 +22,11 @@
   const CLEAR_FLASH = 0.22;
   const COMBO_BONUS = 50;
   const BACK_TO_BACK_BONUS = 0.5;
+  const MEDALS = [
+    { name: "gold", score: 10000 },
+    { name: "silver", score: 5000 },
+    { name: "bronze", score: 2000 },
+  ];
   const SPEEDS = {
     slow: { gravity: 1.0, lock: 0.55 },
     normal: { gravity: 0.8, lock: 0.5 },
@@ -401,6 +406,11 @@
     return events;
   }
 
+  function medal(score) {
+    const earned = MEDALS.find((tier) => score >= tier.score);
+    return earned ? earned.name : null;
+  }
+
   return {
     WIDTH,
     HEIGHT,
@@ -412,6 +422,8 @@
     CLEAR_FLASH,
     COMBO_BONUS,
     BACK_TO_BACK_BONUS,
+    MEDALS,
+    medal,
     create,
     start,
     cellsOf,
