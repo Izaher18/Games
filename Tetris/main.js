@@ -512,7 +512,8 @@
   };
 
   document.addEventListener("keydown", (event) => {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const isRotateCcw = event.code === "KeyZ" || event.code === "ControlLeft" || event.code === "ControlRight";
+    if ((event.metaKey || event.altKey) || (event.ctrlKey && !isRotateCcw)) return;
     if (event.code === "KeyP" || event.code === "Escape") {
       if (event.repeat) return;
       event.preventDefault();
