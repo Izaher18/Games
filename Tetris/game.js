@@ -20,6 +20,8 @@
   const NEXT_COUNT = 3;
   const LINE_SCORES = [0, 100, 300, 500, 800];
   const CLEAR_FLASH = 0.22;
+  const COMBO_BONUS = 50;
+  const BACK_TO_BACK_BONUS = 0.5;
   const SPEEDS = {
     slow: { gravity: 1.0, lock: 0.55 },
     normal: { gravity: 0.8, lock: 0.5 },
@@ -147,6 +149,9 @@
       grounded: false,
       clearing: null,
       clearAcc: 0,
+      combo: -1,
+      backToBack: false,
+      lastClearWasDifficult: false,
     };
     refillNext(state, random);
     state.active = spawnPiece(takeNext(state, random));
@@ -188,7 +193,7 @@
   }
 
   function applyClears(state, rows) {
-    if (!rows.length) return 0;
+    if (!rows.length) return { cleared: 0, combo: 0, backToBack: false, points: 0 };
     const skip = new Set(rows);
     const kept = state.grid.filter((_, y) => !skip.has(y));
     while (kept.length < HEIGHT) kept.unshift(Array(WIDTH).fill(null));
@@ -196,8 +201,16 @@
     const cleared = rows.length;
     state.lines += cleared;
     state.level = Math.floor(state.lines / 10) + 1;
-    state.score += LINE_SCORES[cleared] * state.level;
-    return cleared;
+    state.combo += 1;
+    const difficult = cleared >= 4;
+    const backToBack = difficult && state.backToBack;
+    let points = LINE_SCORES[cleared] * state.level;
+    if (backToBack) points += Math.floor(points * BACK_TO_BACK_BONUS);
+    if (state.combo > 0) points += COMBO_BONUS * state.combo * state.level;
+    state.score += points;
+    state.backToBack = difficult;
+    state.lastClearWasDifficult = difficult;
+    return { cleared, combo: state.combo, backToBack, points };
   }
 
   function spawnAfterLock(state, random) {
@@ -226,6 +239,7 @@
       state.clearAcc = 0;
       return { locked: true, cleared: 0, clearing: rows.slice() };
     }
+    state.combo = -1;
     spawnAfterLock(state, random);
     return { locked: true, cleared: 0, clearing: null };
   }
@@ -315,14 +329,26 @@
    * gravity, line clears, and whether a piece locked or the run ended.
    */
   function step(state, dt, random = Math.random) {
-    const events = { cleared: 0, locked: false, over: false, clearing: null };
+    const events = {
+      cleared: 0,
+      locked: false,
+      over: false,
+      clearing: null,
+      combo: 0,
+      backToBack: false,
+      points: 0,
+    };
     if (state.status !== "playing") return events;
 
     if (state.clearing) {
       state.clearAcc += dt;
       events.clearing = state.clearing.slice();
       if (state.clearAcc >= CLEAR_FLASH) {
-        events.cleared = applyClears(state, state.clearing);
+        const result = applyClears(state, state.clearing);
+        events.cleared = result.cleared;
+        events.combo = result.combo;
+        events.backToBack = result.backToBack;
+        events.points = result.points;
         state.clearing = null;
         state.clearAcc = 0;
         spawnAfterLock(state, random);
@@ -365,6 +391,8 @@
     TYPES,
     LINE_SCORES,
     CLEAR_FLASH,
+    COMBO_BONUS,
+    BACK_TO_BACK_BONUS,
     create,
     start,
     cellsOf,
