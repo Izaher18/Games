@@ -373,6 +373,7 @@
       Tetris.cellsOf(game.active).forEach(({ x, y }) => {
         drawCell(fieldCtx, x, y, cell, game.active.type, lockPulse);
       });
+      if (autopilot) drawAITag(cell);
     }
 
     drawSparks(cell);
@@ -459,6 +460,32 @@
       ctx.fillText(line, field.width / 2, y);
     });
     ctx.restore();
+  }
+
+  function drawAITag(cell) {
+    const cells = Tetris.cellsOf(game.active);
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    cells.forEach(({ x, y }) => {
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y);
+    });
+    const cx = ((minX + maxX + 1) / 2) * cell;
+    const cy = Math.max(cell * 0.7, minY * cell - cell * 0.55);
+    fieldCtx.save();
+    fieldCtx.font = "800 11px 'Avenir Next', 'Segoe UI', sans-serif";
+    fieldCtx.textAlign = "center";
+    fieldCtx.textBaseline = "middle";
+    const label = "AI";
+    const width = fieldCtx.measureText(label).width + 14;
+    const height = 16;
+    fieldCtx.fillStyle = "#0ea5e9";
+    fieldCtx.fillRect(cx - width / 2, cy - height / 2, width, height);
+    fieldCtx.fillStyle = "#fff";
+    fieldCtx.fillText(label, cx, cy + 0.5);
+    fieldCtx.restore();
   }
 
   function drawSparks(cell) {
