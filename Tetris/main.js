@@ -14,6 +14,7 @@
   const CLEAR_NAMES = ["", "Single", "Double", "Triple", "Tetris!"];
   const DAS = 0.17;
   const ARR = 0.04;
+  const SPARK_LIFE = 0.55;
 
   const field = document.getElementById("field");
   const holdCanvas = document.getElementById("hold");
@@ -52,6 +53,7 @@
   let shownStatus = null;
   let aiCooldown = 0;
   let labels = [];
+  let sparks = [];
   const held = { left: false, right: false, soft: false };
   let dasAcc = 0;
   let dasCharged = false;
@@ -86,6 +88,7 @@
     flashUntil = 0;
     aiCooldown = 0;
     labels = [];
+    sparks = [];
     held.left = false;
     held.right = false;
     held.soft = false;
@@ -108,6 +111,25 @@
       text: parts.join(" · "),
       age: 0,
       life: LABEL_LIFE,
+    });
+  }
+
+  function burstClear(rows) {
+    if (!rows || reduceMotion) return;
+    rows.forEach((y) => {
+      for (let x = 0; x < Tetris.WIDTH; x += 1) {
+        const speed = 40 + Math.random() * 120;
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.2;
+        sparks.push({
+          x: x + 0.5,
+          y: y + 0.5,
+          vx: Math.cos(angle) * speed * 0.02,
+          vy: Math.sin(angle) * speed * 0.02 - 0.8,
+          age: 0,
+          life: SPARK_LIFE * (0.7 + Math.random() * 0.5),
+          color: Object.values(COLORS)[x % 7],
+        });
+      }
     });
   }
 
@@ -201,6 +223,7 @@
     if (result) {
       trackBest();
       beep(360, 0.05, "square");
+      if (result.clearing) burstClear(result.clearing);
       if (result.cleared) noteClear(result.cleared);
       if (game.status === "over") noteOver();
     } else if (ok) {
@@ -271,6 +294,7 @@
         trackBest();
         beep(340, 0.04, "square");
       }
+      if (events.locked && events.clearing) burstClear(events.clearing);
       if (events.cleared) {
         noteClear(events.cleared);
         pushClearLabels(events);
@@ -283,6 +307,13 @@
       labels = labels.filter((label) => {
         label.age += elapsed;
         return label.age < label.life;
+      });
+      sparks = sparks.filter((spark) => {
+        spark.age += elapsed;
+        spark.x += spark.vx;
+        spark.y += spark.vy;
+        spark.vy += 8 * elapsed;
+        return spark.age < spark.life;
       });
     }
 
@@ -344,6 +375,7 @@
       });
     }
 
+    drawSparks(cell);
     drawLabels(cell);
     if (paused) drawPause(cell);
     if (game.status === "ready" && !paused) drawReady(cell);
@@ -427,6 +459,17 @@
       ctx.fillText(line, field.width / 2, y);
     });
     ctx.restore();
+  }
+
+  function drawSparks(cell) {
+    sparks.forEach((spark) => {
+      const alpha = 1 - spark.age / spark.life;
+      fieldCtx.save();
+      fieldCtx.globalAlpha = alpha;
+      fieldCtx.fillStyle = spark.color;
+      fieldCtx.fillRect(spark.x * cell - cell * 0.12, spark.y * cell - cell * 0.12, cell * 0.24, cell * 0.24);
+      fieldCtx.restore();
+    });
   }
 
   function drawLabels(cell) {
