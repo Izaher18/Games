@@ -12,6 +12,8 @@
   const RESTART_DELAY_MS = 400;
   const LABEL_LIFE = 0.9;
   const CLEAR_NAMES = ["", "Single", "Double", "Triple", "Tetris!"];
+  const DAS = 0.17;
+  const ARR = 0.04;
 
   const field = document.getElementById("field");
   const holdCanvas = document.getElementById("hold");
@@ -50,6 +52,9 @@
   let shownStatus = null;
   let aiCooldown = 0;
   let labels = [];
+  const held = { left: false, right: false, soft: false };
+  let dasAcc = 0;
+  let dasCharged = false;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function readStorage(key) {
@@ -81,6 +86,11 @@
     flashUntil = 0;
     aiCooldown = 0;
     labels = [];
+    held.left = false;
+    held.right = false;
+    held.soft = false;
+    dasAcc = 0;
+    dasCharged = false;
     best = loadBest();
     bestAtStart = best;
     stageEl.classList.remove("is-shaking");
@@ -202,6 +212,27 @@
     renderChrome();
   }
 
+  function tickDas(elapsed) {
+    const move = held.left && !held.right ? "left" : held.right && !held.left ? "right" : null;
+    const shifting = Boolean(move) || held.soft;
+    if (!shifting) {
+      dasAcc = 0;
+      dasCharged = false;
+      return;
+    }
+    dasAcc += elapsed;
+    if (!dasCharged) {
+      if (dasAcc < DAS) return;
+      dasCharged = true;
+      dasAcc = 0;
+    }
+    while (dasAcc >= ARR) {
+      dasAcc -= ARR;
+      if (move) applyInput(move, false);
+      if (held.soft) applyInput("soft", false);
+    }
+  }
+
   function togglePause() {
     if (game.status === "over") return;
     paused = !paused;
@@ -224,12 +255,15 @@
 
     if (!paused && game.status === "playing") {
       if (autopilot) {
+        held.left = held.right = held.soft = false;
         aiCooldown -= elapsed;
         if (aiCooldown <= 0) {
           const move = TetrisAI.chooseMove(game);
           if (move) applyInput(move, true);
           aiCooldown = move === "hard" ? 0.18 : 0.05;
         }
+      } else {
+        tickDas(elapsed);
       }
       const events = Tetris.step(game, elapsed);
       if (events.locked && !events.clearing) {
@@ -457,39 +491,61 @@
     }
   }
 
+  const KEY_ACTIONS = {
+    ArrowLeft: "left",
+    KeyA: "left",
+    ArrowRight: "right",
+    KeyD: "right",
+    ArrowDown: "soft",
+    KeyS: "soft",
+    ArrowUp: "rotate",
+    KeyW: "rotate",
+    KeyX: "rotate",
+    Space: "hard",
+    KeyC: "hold",
+    ShiftLeft: "hold",
+    ShiftRight: "hold",
+  };
+
   document.addEventListener("keydown", (event) => {
-    if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.code === "KeyP" || event.code === "Escape") {
+      if (event.repeat) return;
       event.preventDefault();
       togglePause();
       return;
     }
     if (event.code === "KeyI") {
+      if (event.repeat) return;
       event.preventDefault();
       toggleAutopilot();
       return;
     }
-    const map = {
-      ArrowLeft: "left",
-      KeyA: "left",
-      ArrowRight: "right",
-      KeyD: "right",
-      ArrowDown: "soft",
-      KeyS: "soft",
-      ArrowUp: "rotate",
-      KeyW: "rotate",
-      KeyX: "rotate",
-      Space: "hard",
-      KeyC: "hold",
-      ShiftLeft: "hold",
-      ShiftRight: "hold",
-    };
-    const action = map[event.code];
+    const action = KEY_ACTIONS[event.code];
     if (!action) return;
     if (event.code === "Space" && event.target instanceof Element && event.target.closest("button")) return;
     event.preventDefault();
     if (autopilot) autopilot = false;
+    if (action === "left" || action === "right" || action === "soft") {
+      if (event.repeat) return;
+      held[action] = true;
+      dasAcc = 0;
+      dasCharged = false;
+    } else if (event.repeat) {
+      return;
+    }
     applyInput(action, false);
+  });
+
+  document.addEventListener("keyup", (event) => {
+    const action = KEY_ACTIONS[event.code];
+    if (action === "left" || action === "right" || action === "soft") {
+      held[action] = false;
+      if (!held.left && !held.right && !held.soft) {
+        dasAcc = 0;
+        dasCharged = false;
+      }
+    }
   });
 
   field.addEventListener("pointerdown", (event) => {
