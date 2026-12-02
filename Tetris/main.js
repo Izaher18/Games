@@ -505,10 +505,12 @@
   function drawOver() {
     fieldCtx.fillStyle = "rgba(28, 25, 23, 0.4)";
     fieldCtx.fillRect(0, 0, field.width, field.height);
+    const earned = Tetris.medal(game.score);
     const lines = ["Game over", `Score ${game.score}`];
+    if (earned) lines.push(`${earned[0].toUpperCase()}${earned.slice(1)} medal`);
     if (!assisted && game.score > bestAtStart) lines.push("New best");
     lines.push("Drop to play again");
-    drawCentered(fieldCtx, lines, field.height * 0.36);
+    drawCentered(fieldCtx, lines, field.height * 0.32);
   }
 
   function renderChrome() {
@@ -635,6 +637,8 @@
   shareButton.addEventListener("click", async () => {
     const speedLabel = speed[0].toUpperCase() + speed.slice(1);
     const parts = ["Tetris", String(game.score), `${game.lines} lines`, speedLabel];
+    const earned = Tetris.medal(game.score);
+    if (earned) parts.push(earned);
     if (assisted) parts.push("with AI");
     try {
       await navigator.clipboard.writeText(parts.join(" · "));
