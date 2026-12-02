@@ -193,6 +193,7 @@
     if (action === "left") ok = Tetris.tryMove(game, -1, 0);
     else if (action === "right") ok = Tetris.tryMove(game, 1, 0);
     else if (action === "rotate") ok = Tetris.rotate(game, 1);
+    else if (action === "rotate-ccw") ok = Tetris.rotate(game, -1);
     else if (action === "soft") ok = Tetris.softDrop(game);
     else if (action === "hard") result = Tetris.hardDrop(game);
     else if (action === "hold") ok = Tetris.hold(game);
@@ -204,7 +205,7 @@
       if (game.status === "over") noteOver();
     } else if (ok) {
       if (action === "soft") beep(260, 0.03, "triangle");
-      else if (action === "rotate") beep(480, 0.04, "triangle");
+      else if (action === "rotate" || action === "rotate-ccw") beep(480, 0.04, "triangle");
       else if (action === "hold") beep(400, 0.05, "sine");
       else beep(300, 0.03, "square");
       trackBest();
@@ -501,6 +502,9 @@
     ArrowUp: "rotate",
     KeyW: "rotate",
     KeyX: "rotate",
+    KeyZ: "rotate-ccw",
+    ControlLeft: "rotate-ccw",
+    ControlRight: "rotate-ccw",
     Space: "hard",
     KeyC: "hold",
     ShiftLeft: "hold",
