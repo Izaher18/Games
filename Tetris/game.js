@@ -75,17 +75,27 @@
   };
 
   const TYPES = Object.keys(SHAPES);
-  const KICKS = [
-    [0, 0],
-    [-1, 0],
-    [1, 0],
-    [0, -1],
-    [-2, 0],
-    [2, 0],
-    [-1, -1],
-    [1, -1],
-    [0, -2],
-  ];
+  // SRS-style wall kicks keyed by "from>to" rotation. O never kicks.
+  const KICKS_JLSTZ = {
+    "0>1": [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+    "1>0": [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+    "1>2": [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+    "2>1": [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+    "2>3": [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+    "3>2": [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+    "3>0": [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+    "0>3": [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+  };
+  const KICKS_I = {
+    "0>1": [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+    "1>0": [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+    "1>2": [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+    "2>1": [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+    "2>3": [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+    "3>2": [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+    "3>0": [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+    "0>3": [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+  };
 
   function emptyGrid() {
     return Array.from({ length: HEIGHT }, () => Array(WIDTH).fill(null));
@@ -263,11 +273,20 @@
     return !fits(state, { ...state.active, y: state.active.y + 1 });
   }
 
+  function kicksFor(type, from, to) {
+    if (type === "O") return [[0, 0]];
+    const key = `${from}>${to}`;
+    if (type === "I") return KICKS_I[key] || [[0, 0]];
+    return KICKS_JLSTZ[key] || [[0, 0]];
+  }
+
   function rotate(state, dir = 1) {
     if (state.status !== "playing" || !state.active || state.clearing) return false;
-    const rotation = (state.active.rotation + dir + 4) % 4;
-    for (let i = 0; i < KICKS.length; i += 1) {
-      const [kx, ky] = KICKS[i];
+    const from = state.active.rotation;
+    const rotation = (from + dir + 4) % 4;
+    const kicks = kicksFor(state.active.type, from, rotation);
+    for (let i = 0; i < kicks.length; i += 1) {
+      const [kx, ky] = kicks[i];
       const next = {
         ...state.active,
         rotation,
@@ -407,5 +426,6 @@
     step,
     gravityInterval,
     fullRows,
+    kicksFor,
   };
 });

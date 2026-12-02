@@ -38,6 +38,16 @@ describe("Tetris.rotate", () => {
     assert.equal(Tetris.rotate(state, 1), true);
     assert.equal(state.active.rotation, 1);
   });
+
+  it("wall-kicks a vertical I away from the left edge", () => {
+    const state = Tetris.create({}, () => 0);
+    Tetris.start(state);
+    state.active = { type: "I", rotation: 1, x: -2, y: 5 };
+    assert.equal(Tetris.fits(state, state.active), true);
+    assert.equal(Tetris.rotate(state, -1), true);
+    assert.equal(state.active.rotation, 0);
+    assert.equal(Tetris.fits(state, state.active), true);
+  });
 });
 
 describe("Tetris.hardDrop", () => {
