@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a102a">
+  <title>Starweave · A puzzle of light</title>
+  <link rel="icon" href="star.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="game.js"></script>
+  <script defer src="levels.js"></script>
+  <script defer src="sky.js"></script>
+  <script defer src="board.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <header>
+    <div class="brand"><img src="star.svg" alt="">Starweave</div>
+    <nav aria-label="Game options">
+      <button id="levels" aria-label="Levels" title="Levels">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Levels</span>
+      </button>
+      <button id="daily" aria-label="Daily puzzle" title="Daily puzzle">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M12 13v5m-2.5-2.5h5"/></svg>
+        <span>Daily</span>
+      </button>
+      <button id="sound" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="m17 10 5 5m-5 0 5-5"/></svg>
+      </button>
+      <button id="help" aria-label="How to play" title="How to play">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3v.1"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main>
+    <div class="eyebrow" id="number"></div>
+    <h1 id="title"></h1>
+    <p id="instructions">Rotate the tiles to light every star.</p>
+    <section class="frame" aria-label="Puzzle">
+      <div class="stats" role="status">
+        <span><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 1-5 5 1 7-6-3.4-6 3.4 1-7-5-5 7-1Z"/></svg>
+          <strong id="stars"></strong> stars
+        </span>
+        <span>Moves <strong id="moves"></strong></span>
+      </div>
+      <div id="board" role="group" aria-label="Light paths" aria-describedby="instructions"></div>
+    </section>
+    <div class="actions">
+      <button id="undo" title="Undo (Z)">
+        <svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11q7 0 7 8"/></svg>Undo
+      </button>
+      <button id="reset" title="Restart (R)">
+        <svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 1 6"/></svg>Restart
+      </button>
+      <button id="hint" title="Turn one tile (H)">
+        <svg viewBox="0 0 24 24"><path d="M9 16c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8ZM9 19h6m-5 3h4"/></svg>Hint
+      </button>
+    </div>
+  </main>
+</body>
+</html>
