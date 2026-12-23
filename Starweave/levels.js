@@ -76,7 +76,13 @@ const Skies = (() => {
     return generate(size, 317 * index, 0.54 + (index % 6) * 0.075);
   }
 
-  return { names, level };
+  function daily(date = new Date()) {
+    const day = date.toISOString().slice(0, 10);
+    const seed = Number(day.replaceAll("-", ""));
+    return { ...generate(6, seed, 0.78), day };
+  }
+
+  return { names, level, daily };
 })();
 
 if (typeof module !== "undefined") module.exports = Skies;
