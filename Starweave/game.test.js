@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { directions, rotate, neighbor, trace, start } = require("./game.js");
+const { directions, rotate, neighbor, trace, start, resume } = require("./game.js");
 const { names, level, daily } = require("./levels.js");
 
 test("quarter turns wrap in both directions", () => {
@@ -53,6 +53,30 @@ test("undo cannot turn a hinted finish into a solo record", () => {
   play.hint();
   play.undo();
   assert.equal(play.hints, 1);
+});
+
+test("resuming replays turns and keeps earlier hints after undo", () => {
+  const puzzle = level(0);
+  const play = start(puzzle);
+  play.turn(0, -1);
+  play.hint();
+  const saved = JSON.parse(JSON.stringify({ history: play.history, hints: play.hints }));
+  const restored = resume(puzzle, saved);
+  assert.deepEqual(restored.tiles, play.tiles);
+  assert.deepEqual(restored.light, play.light);
+  assert.ok(restored.undo());
+  assert.equal(restored.hints, 1);
+  assert.equal(saved.history.length, 2);
+});
+
+test("a damaged save never leaves a partially restored puzzle", () => {
+  const puzzle = level(1);
+  for (const invalid of [null, { i: 500, step: 1 }, { i: 1, step: 9 }]) {
+    const history = [{ i: 0, step: 1 }, invalid];
+    const restored = resume(puzzle, { history, hints: 0 });
+    assert.deepEqual(restored.tiles, puzzle.tiles);
+    assert.equal(restored.history.length, 0);
+  }
 });
 
 test("hints recover from extra turns and stop on completion", () => {
