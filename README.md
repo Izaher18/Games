@@ -10,3 +10,4 @@ Each game keeps its best score (or time) in the browser, can copy a short result
 - [Minesweeper](Minesweeper/): clear the board without setting off a mine.
 - [Flappy](Flappy/): flap through the pipes.
 - [Tetris](Tetris/): rotate and clear lines.
+- [Starweave](Starweave/): rotate light paths to connect every star to the sun.
