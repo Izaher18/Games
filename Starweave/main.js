@@ -4,7 +4,26 @@
   const board = byId("board");
   const picker = byId("picker");
   const finish = byId("finish");
-  const records = new Map();
+  const memory = new Map();
+  function read(key) {
+    try {
+      return JSON.parse(localStorage.getItem(`starweave:${key}`)) ?? memory.get(key);
+    } catch {
+      return memory.get(key);
+    }
+  }
+  function save(key, value) {
+    memory.set(key, value);
+    try {
+      localStorage.setItem(`starweave:${key}`, JSON.stringify(value));
+    } catch {
+      // Private browsing and file URLs may only support session records.
+    }
+  }
+  function record(key) {
+    const value = read(`best:${key}`);
+    return Number.isSafeInteger(value) && value >= 0 ? value : undefined;
+  }
   let state, draw;
   let current = 0;
 
@@ -43,10 +62,11 @@
       button.textContent = number(i);
       button.title = name;
       button.setAttribute("aria-current", i === current);
-      if (records.has(i)) {
+      const score = record(i);
+      if (score !== undefined) {
         completed++;
         const best = document.createElement("small");
-        best.textContent = records.get(i) ? `${records.get(i)} moves` : "Solved";
+        best.textContent = score ? `${score} moves` : "Solved";
         button.append(best);
       }
       button.onclick = () => {
@@ -62,9 +82,9 @@
   function complete() {
     const key = state.puzzle.day || current;
     const moves = state.history.length;
-    const previous = records.get(key);
+    const previous = record(key);
     const improved = !state.hints && (!previous || moves < previous);
-    records.set(key, improved ? moves : previous || 0);
+    if (improved || previous === undefined) save(`best:${key}`, improved ? moves : 0);
     byId("summary").textContent = `${byId("title").textContent} · ${moves} moves · ${state.hints} hints`;
     byId("record").textContent = improved ? "New personal best!"
       : previous ? `Best without hints: ${previous} moves` : "Try it without hints to set a best.";
