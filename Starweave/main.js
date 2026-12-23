@@ -131,7 +131,25 @@
     const previous = record(key);
     const improved = !state.hints && (!previous || moves < previous);
     if (improved || previous === undefined) save(`best:${key}`, improved ? moves : 0);
-    byId("summary").textContent = `${byId("title").textContent} · ${moves} moves · ${state.hints} hints`;
+    const hints = state.hints === 1 ? "1 hint" : `${state.hints} hints`;
+    const summary = `${byId("title").textContent} · ${moves} moves · ${hints}`;
+    byId("summary").textContent = summary;
+    const result = `Starweave ✦ ${byId("number").textContent} · ${summary}`;
+    byId("copied").textContent = "";
+    byId("copy").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(result);
+        byId("copied").textContent = "Copied!";
+      } catch {
+        const text = byId("copied");
+        text.textContent = result;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    };
     byId("record").textContent = improved ? "New personal best!"
       : previous ? `Best without hints: ${previous} moves` : "Try it without hints to set a best.";
     const hasNext = current !== null && current < Skies.names.length - 1;
