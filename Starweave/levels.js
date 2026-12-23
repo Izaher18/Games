@@ -20,7 +20,47 @@ const Skies = (() => {
     return { size: 5, sun: 12, tiles, solution };
   }
 
-  return { firstLight };
+  function generate(size, seed, difficulty) {
+    function random() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 2 ** 32;
+    }
+    const pick = list => list[Math.floor(random() * list.length)];
+    const sun = Math.floor(size / 2) * (size + 1);
+    const solution = Array(size * size).fill(0);
+    const frontier = [];
+
+    // Only attach new cells, so each tile has exactly one route to the sun.
+    function expand(cell) {
+      for (const d of directions) {
+        const next = neighbor(cell, d, size);
+        if (next !== -1 && next !== sun && !solution[next]) {
+          frontier.push({ cell, next, d });
+        }
+      }
+    }
+    expand(sun);
+    while (frontier.length) {
+      const at = Math.floor(random() * frontier.length);
+      const { cell, next, d } = frontier.splice(at, 1)[0];
+      if (solution[next]) continue;
+      solution[cell] |= d;
+      solution[next] = rotate(d, 2);
+      expand(next);
+    }
+
+    const movable = solution.flatMap((mask, i) => i === sun || mask === 15 ? [] : [i]);
+    const tiles = solution.slice();
+    const count = Math.ceil(movable.length * difficulty);
+    for (let n = 0; n < count; n++) {
+      const i = movable.splice(Math.floor(random() * movable.length), 1)[0];
+      const turns = [1, -1, 2].filter(t => rotate(tiles[i], t) !== tiles[i]);
+      tiles[i] = rotate(tiles[i], pick(turns));
+    }
+    return { size, sun, tiles, solution };
+  }
+
+  return { firstLight, generate };
 })();
 
 if (typeof module !== "undefined") module.exports = Skies;
