@@ -41,7 +41,37 @@ const Starweave = (() => {
     return { lit, stars, total, won: lit.size === tiles.length };
   }
 
-  return { directions, rotate, neighbor, isStar, trace };
+  function start(puzzle) {
+    const { size, sun, tiles } = puzzle;
+    const state = {
+      puzzle, tiles: tiles.slice(), turns: tiles.map(() => 0), history: [],
+      light: trace(tiles, size, sun),
+    };
+
+    function apply(i, step) {
+      state.turns[i] += step;
+      state.tiles[i] = rotate(state.tiles[i], step);
+      state.light = trace(state.tiles, size, sun);
+    }
+
+    state.turn = (i, step = 1) => {
+      if (state.light.won || i === sun || !tiles[i] || tiles[i] === 15) return false;
+      if (step !== 1 && step !== -1) return false;
+      apply(i, step);
+      state.history.push({ i, step });
+      return true;
+    };
+
+    state.undo = () => {
+      if (!state.history.length || state.light.won) return false;
+      const { i, step } = state.history.pop();
+      apply(i, -step);
+      return true;
+    };
+    return state;
+  }
+
+  return { directions, rotate, neighbor, isStar, trace, start };
 })();
 
 if (typeof module !== "undefined") module.exports = Starweave;
