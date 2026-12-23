@@ -25,5 +25,39 @@ const Board = (() => {
       <path class="thread" d="${path}"/>${center}</svg>`;
   }
 
-  return { artwork };
+  function build(root, { size, sun, tiles }, turn) {
+    root.replaceChildren();
+    root.style.setProperty("--size", size);
+    const cells = tiles.map((mask, i) => {
+      const cell = document.createElement("button");
+      cell.className = "tile";
+      cell.innerHTML = artwork(mask, i === sun);
+      cell.setAttribute("aria-disabled", i === sun || mask === 15);
+      cell.tabIndex = i === 0 ? 0 : -1;
+      cell.onclick = event => turn(i, event.shiftKey ? -1 : 1);
+      cell.oncontextmenu = event => {
+        event.preventDefault();
+        turn(i, -1);
+      };
+      root.append(cell);
+      return cell;
+    });
+
+    const compass = ["north", "east", "south", "west"];
+    return function draw(state) {
+      cells.forEach((cell, i) => {
+        const mask = state.tiles[i];
+        const lit = state.light.lit.has(i);
+        cell.classList.toggle("lit", lit);
+        cell.style.setProperty("--angle", `${state.turns[i] * 90}deg`);
+        const exits = compass.filter((_, n) => directions[n] & mask);
+        const kind = i === sun ? "sun" : isStar(mask) ? "star" : "path";
+        cell.setAttribute("aria-label",
+          `Row ${1 + Math.floor(i / size)}, column ${i % size + 1}, ` +
+          `${lit ? "lit" : "unlit"} ${kind}, ${exits.join(", ")}`);
+      });
+    };
+  }
+
+  return { build };
 })();
