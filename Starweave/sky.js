@@ -51,4 +51,39 @@ function paintSky(canvas) {
     }
   }
   ctx.globalAlpha = 1;
+
+  if (w > 760) {
+    const x = 0.84 * w;
+    const y = 0.265 * h;
+    const r = Math.min(w, h) * 0.038;
+    glow(x, y, r * 5, "#ffdea535");
+    glow(x, y, r * 1.9, "#fff3c337");
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.55);
+    ctx.scale(r, r);
+    ctx.fillStyle = "#ffedbd";
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, Math.PI / 2, 3 * Math.PI / 2);
+    ctx.bezierCurveTo(-0.74, -0.59, -0.74, 0.59, 0, 1);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  for (const [u, v, length] of [[0.125, 0.32, 0.115], [0.79, 0.48, 0.068]]) {
+    const x = u * w;
+    const y = v * h;
+    const dx = w * length;
+    const dy = -dx * 0.44;
+    const streak = ctx.createLinearGradient(x, y, x + dx, y + dy);
+    streak.addColorStop(0, "#fff7e6d9");
+    streak.addColorStop(1, "#c6cbff00");
+    glow(x, y, 6, "#fff7e678");
+    ctx.fillStyle = streak;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 1);
+    ctx.lineTo(x + dx, y + dy);
+    ctx.lineTo(x, y + 1);
+    ctx.fill();
+  }
 }
