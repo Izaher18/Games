@@ -1,5 +1,5 @@
 const Skies = (() => {
-  const { rotate, directions, neighbor } = typeof module === "undefined"
+  const { rotate, directions, neighbor, trace } = typeof module === "undefined"
     ? Starweave : require("./game.js");
 
   function firstLight() {
@@ -57,10 +57,26 @@ const Skies = (() => {
       const turns = [1, -1, 2].filter(t => rotate(tiles[i], t) !== tiles[i]);
       tiles[i] = rotate(tiles[i], pick(turns));
     }
+    if (trace(tiles, size, sun).won) {
+      const star = tiles.findIndex((mask, i) => i !== sun && directions.includes(mask));
+      tiles[star] = rotate(tiles[star]);
+    }
     return { size, sun, tiles, solution };
   }
 
-  return { firstLight, generate };
+  const names = [
+    "First Light", "Fireflies", "Little Dipper", "Blue Hour", "Sundust", "Evening Star",
+    "Moonrise", "Silver Thread", "Dark Water", "Afterglow", "Sky Mirror", "North Star",
+    "Solstice", "Solar Wind", "Eclipse", "Deep Space", "Supernova", "Daybreak",
+  ];
+
+  function level(index) {
+    if (index === 0) return firstLight();
+    const size = 5 + Math.floor(index / 6);
+    return generate(size, 317 * index, 0.54 + (index % 6) * 0.075);
+  }
+
+  return { names, level };
 })();
 
 if (typeof module !== "undefined") module.exports = Skies;
