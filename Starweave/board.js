@@ -34,6 +34,16 @@ const Board = (() => {
       cell.innerHTML = artwork(mask, i === sun);
       cell.setAttribute("aria-disabled", i === sun || mask === 15);
       cell.tabIndex = i === 0 ? 0 : -1;
+      cell.onfocus = () => {
+        for (const item of cells) item.tabIndex = item === cell ? 0 : -1;
+      };
+      cell.onkeydown = event => {
+        const direction = { ArrowUp: 1, ArrowRight: 2, ArrowDown: 4, ArrowLeft: 8 }[event.key];
+        if (!direction) return;
+        event.preventDefault();
+        const next = Starweave.neighbor(i, direction, size);
+        cells[next]?.focus();
+      };
       cell.onclick = event => turn(i, event.shiftKey ? -1 : 1);
       cell.oncontextmenu = event => {
         event.preventDefault();
