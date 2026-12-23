@@ -86,4 +86,53 @@ function paintSky(canvas) {
     ctx.lineTo(x, y + 1);
     ctx.fill();
   }
+
+  function ridge(heights, top, bottom, trees = 0) {
+    const slope = ctx.createLinearGradient(0, h * Math.min(...heights), 0, h);
+    slope.addColorStop(0, top);
+    slope.addColorStop(1, bottom);
+    ctx.fillStyle = slope;
+    const step = w / (heights.length - 1);
+    const forest = [];
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let x = 0; x < w; x += 3) {
+      const i = Math.floor(x / step);
+      const t = x / step - i;
+      const rock = 2.5 * Math.sin(x / 8) + 4 * Math.sin(x / 19) + random() * 3;
+      const y = h * (heights[i] * (1 - t) + heights[i + 1] * t) + rock;
+      ctx.lineTo(x, y);
+      if (trees && random() < 0.47) {
+        const height = trees * (0.15 + random() ** 3) * h;
+        forest.push([x, y + 4, height]);
+      }
+    }
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    for (const tree of forest) pine(...tree);
+    ctx.fill();
+  }
+
+  function pine(x, y, height) {
+    ctx.moveTo(x, y - height);
+    for (const side of [1, -1]) {
+      for (let i = 1; i <= 8; i++) {
+        const n = side === 1 ? i : 9 - i;
+        const base = y - height * (1 - n / 8);
+        const width = height * (0.04 + n * 0.018) * side;
+        const inner = [x + width * 0.35, base - height * 0.14];
+        const outer = [x + width * (0.72 + random() * 0.35), base];
+        ctx.lineTo(...(side === 1 ? inner : outer));
+        ctx.lineTo(...(side === 1 ? outer : inner));
+      }
+    }
+    ctx.closePath();
+  }
+
+  ridge([0.63, 0.71, 0.61, 0.69, 0.66, 0.73, 0.68, 0.6, 0.69, 0.63], "#514781", "#a46f9b");
+  ridge([0.72, 0.64, 0.75, 0.7, 0.8, 0.77, 0.69, 0.74, 0.65], "#35366b", "#766198");
+  ridge([0.68, 0.75, 0.8, 0.85, 0.81, 0.76, 0.71], "#242855", "#48407a", 0.04);
+  ridge([0.77, 0.84, 0.91, 0.9, 0.86, 0.76], "#131837", "#20244b", 0.105);
+  ridge([0.83, 0.96, 1.04, 1.04, 0.98, 0.82], "#090e26", "#070b1d", 0.21);
 }
