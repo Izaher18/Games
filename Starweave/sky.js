@@ -34,6 +34,10 @@ function paintSky(canvas) {
     const y = random() * h * 0.82;
     const r = 0.35 + random() ** 4 * 1.1;
     ctx.globalAlpha = 0.25 + random() * 0.65;
+    // Keep bright specks from obscuring the level heading and instructions.
+    if (Math.abs(x - w / 2) < 160 && y < Math.max(230, h * 0.32)) {
+      ctx.globalAlpha *= 0.15;
+    }
     if (r > 1.28) glow(x, y, 8, "#ccd9ff94");
     ctx.fillStyle = i % 6 ? "#e0e8ff" : "#ffe6a7";
     ctx.beginPath();
@@ -107,6 +111,7 @@ function paintSky(canvas) {
         forest.push([x, y + 4, height]);
       }
     }
+    ctx.lineTo(w, heights.at(-1) * h);
     ctx.lineTo(w, h);
     ctx.lineTo(0, h);
     ctx.closePath();
