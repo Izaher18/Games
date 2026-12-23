@@ -29,6 +29,38 @@
   const last = read("last");
   let current = Number.isInteger(last) && Skies.names[last] ? last : 0;
 
+  let audio;
+  let sound = read("sound") !== false;
+  const speaker = byId("sound");
+  speaker.setAttribute("aria-pressed", sound);
+  function chime(notes, duration) {
+    if (!sound || !window.AudioContext) return;
+    try {
+      audio ??= new AudioContext();
+      if (audio.state === "suspended") audio.resume().catch(() => {});
+      notes.forEach((frequency, i) => {
+        const at = audio.currentTime + i * 0.105;
+        const wave = audio.createOscillator();
+        const volume = audio.createGain();
+        wave.frequency.value = frequency;
+        volume.gain.setValueAtTime(0, at);
+        volume.gain.linearRampToValueAtTime(0.065, at + 0.009);
+        volume.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+        wave.connect(volume).connect(audio.destination);
+        wave.start(at);
+        wave.stop(at + duration);
+      });
+    } catch {
+      // The puzzle is still playable when the browser blocks Web Audio.
+    }
+  }
+  speaker.onclick = () => {
+    sound = !sound;
+    save("sound", sound);
+    speaker.setAttribute("aria-pressed", sound);
+    chime([523, 784], 0.4);
+  };
+
   new ResizeObserver(() => paintSky(byId("sky"))).observe(byId("sky"));
 
   function load(index, replay = false) {
@@ -41,12 +73,19 @@
     draw = Board.build(board, puzzle, (i, step) => {
       if (state.turn(i, step)) render();
     });
-    render();
+    render(true);
   }
 
-  function render() {
+  function render(initial = false) {
     draw(state);
     const { stars, total, won } = state.light;
+    if (!initial) {
+      const gained = stars > Number(byId("stars").dataset.count);
+      if (won) chime([392, 494, 587, 784, 988, 1175], 0.95);
+      else if (gained) chime([659, 988], 0.55);
+      else chime([330], 0.11);
+    }
+    byId("stars").dataset.count = stars;
     save(`run:${state.puzzle.day || current}`, won ? null : {
       history: state.history, hints: state.hints,
     });
