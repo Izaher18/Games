@@ -172,11 +172,14 @@ p { margin: 0; color: #c2c9eb; }
   .brand { font-size: 24px; gap: 5px; }
   .brand img { width: 30px; }
   h1 { font-size: 36px; }
-  main { width: min(94vw, 470px, max(280px, 100svh - 276px)); }
+  main { width: min(94vw, 470px, max(280px, 100svh - 288px)); }
   .frame { padding: 0 9px 9px; margin: 14px 0; border-radius: 18px; }
   .stats { height: 41px; }
   .actions { gap: 7px; }
   .actions button { height: 44px; gap: 5px; font-size: 14px; }
+}
+@media (max-width: 680px) and (min-height: 700px) {
+  main { margin-top: clamp(0px, (100svh - 94vw - 290px) / 4, 70px); }
 }
 @media (max-width: 385px) {
   header { padding-inline: 9px; }
