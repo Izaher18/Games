@@ -20,7 +20,28 @@ const Starweave = (() => {
     return directions.includes(mask);
   }
 
-  return { directions, rotate, neighbor, isStar };
+  function trace(tiles, size, sun) {
+    const lit = new Set([sun]);
+    for (const cell of lit) {
+      for (const direction of directions) {
+        if (!(tiles[cell] & direction)) continue;
+        const next = neighbor(cell, direction, size);
+        if (next !== -1 && tiles[next] & rotate(direction, 2)) lit.add(next);
+      }
+    }
+
+    let stars = 0;
+    let total = 0;
+    tiles.forEach((tile, i) => {
+      if (i === sun || !isStar(tile)) return;
+      total++;
+      if (lit.has(i)) stars++;
+    });
+    // Every puzzle has exactly n - 1 links. Reaching all cells uses every end.
+    return { lit, stars, total, won: lit.size === tiles.length };
+  }
+
+  return { directions, rotate, neighbor, isStar, trace };
 })();
 
 if (typeof module !== "undefined") module.exports = Starweave;
