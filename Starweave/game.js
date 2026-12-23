@@ -45,7 +45,7 @@ const Starweave = (() => {
     const { size, sun, tiles } = puzzle;
     const state = {
       puzzle, tiles: tiles.slice(), turns: tiles.map(() => 0), history: [],
-      light: trace(tiles, size, sun),
+      light: trace(tiles, size, sun), hints: 0,
     };
 
     function apply(i, step) {
@@ -67,6 +67,20 @@ const Starweave = (() => {
       const { i, step } = state.history.pop();
       apply(i, -step);
       return true;
+    };
+
+    // Follow the solution outwards from the sun, fixing the first broken path.
+    const order = trace(puzzle.solution, size, sun).lit;
+    state.hint = () => {
+      if (state.light.won) return false;
+      for (const i of order) {
+        const target = puzzle.solution[i];
+        if (state.tiles[i] === target) continue;
+        const step = rotate(state.tiles[i], -1) === target ? -1 : 1;
+        state.hints++;
+        return state.turn(i, step);
+      }
+      return false;
     };
     return state;
   }
