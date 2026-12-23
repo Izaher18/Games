@@ -6,10 +6,11 @@
   const finish = byId("finish");
   const memory = new Map();
   function read(key) {
+    if (memory.has(key)) return memory.get(key);
     try {
-      return JSON.parse(localStorage.getItem(`starweave:${key}`)) ?? memory.get(key);
+      return JSON.parse(localStorage.getItem(`starweave:${key}`));
     } catch {
-      return memory.get(key);
+      return null;
     }
   }
   function save(key, value) {
@@ -25,15 +26,18 @@
     return Number.isSafeInteger(value) && value >= 0 ? value : undefined;
   }
   let state, draw;
-  let current = 0;
+  const last = read("last");
+  let current = Number.isInteger(last) && Skies.names[last] ? last : 0;
 
   new ResizeObserver(() => paintSky(byId("sky"))).observe(byId("sky"));
 
-  function load(index, puzzle = index === null ? Skies.daily() : Skies.level(index)) {
+  function load(index, replay = false) {
+    const puzzle = replay ? state.puzzle : index === null ? Skies.daily() : Skies.level(index);
     current = index;
+    if (index !== null) save("last", index);
     byId("number").textContent = puzzle.day || `Level ${number(index)}`;
     byId("title").textContent = puzzle.day ? "Daily Sky" : Skies.names[index];
-    state = Starweave.start(puzzle);
+    state = Starweave.resume(puzzle, replay ? null : read(`run:${puzzle.day || index}`));
     draw = Board.build(board, puzzle, (i, step) => {
       if (state.turn(i, step)) render();
     });
@@ -43,6 +47,9 @@
   function render() {
     draw(state);
     const { stars, total, won } = state.light;
+    save(`run:${state.puzzle.day || current}`, won ? null : {
+      history: state.history, hints: state.hints,
+    });
     byId("stars").textContent = `${stars} / ${total}`;
     byId("moves").textContent = state.history.length;
     byId("undo").disabled = !state.history.length || won;
@@ -100,11 +107,11 @@
 
   byId("again").onclick = () => {
     finish.close();
-    load(current, state.puzzle);
+    load(current, true);
   };
   byId("levels").onclick = chooseLevel;
   byId("help").onclick = () => byId("guide").showModal();
-  byId("reset").onclick = () => load(current, state.puzzle);
+  byId("reset").onclick = () => load(current, true);
   byId("daily").onclick = () => load(null);
   byId("undo").onclick = () => {
     if (state.undo()) render();

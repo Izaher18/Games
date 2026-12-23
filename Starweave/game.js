@@ -85,7 +85,22 @@ const Starweave = (() => {
     return state;
   }
 
-  return { directions, rotate, neighbor, isStar, trace, start };
+  function resume(puzzle, saved) {
+    const state = start(puzzle);
+    if (!Array.isArray(saved?.history) || !Number.isSafeInteger(saved.hints) || saved.hints < 0) {
+      return state;
+    }
+    for (const move of saved.history) {
+      if (!Number.isInteger(move?.i) || !Number.isInteger(move.step) ||
+          !state.turn(move.i, move.step) || state.light.won) {
+        return start(puzzle);
+      }
+    }
+    state.hints = saved.hints;
+    return state;
+  }
+
+  return { directions, rotate, neighbor, isStar, trace, start, resume };
 })();
 
 if (typeof module !== "undefined") module.exports = Starweave;
