@@ -59,5 +59,33 @@
       </button>
     </div>
   </main>
+  <dialog id="picker" aria-labelledby="picker-title">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <h2 id="picker-title">Levels</h2>
+    <p id="progress"></p>
+    <div id="choices"></div>
+    <p class="note">Best moves count only without hints.</p>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <h2 id="guide-title">How to play</h2>
+    <p>Connect every path and star to the sun. Light flows wherever two ends meet. The sun and four-way junctions stay fixed.</p>
+    <p>Tap a tile to turn it clockwise. Right-click or Shift-click to turn it back.</p>
+    <p>Use the arrow keys to move and Space or Enter to turn. Press Z to undo, R to restart, or H for a hint.</p>
+    <p>A hint turns one tile for you. Hinted puzzles count as complete, but don’t set a best score.</p>
+    <p class="note">The daily sky changes at midnight UTC.</p>
+  </dialog>
+  <dialog id="finish" aria-labelledby="result-title">
+    <img src="star.svg" width="56" alt="">
+    <h2 id="result-title">Sky complete!</h2>
+    <p id="summary"></p>
+    <p id="record" class="note"></p>
+    <button id="next">Next level</button>
+    <div class="actions">
+      <button id="again">Play again</button>
+      <button id="copy">Copy score</button>
+    </div>
+    <p id="copied" role="status"></p>
+  </dialog>
 </body>
 </html>

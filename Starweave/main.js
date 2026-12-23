@@ -2,6 +2,9 @@
   const byId = id => document.getElementById(id);
   const number = n => String(n + 1).padStart(2, "0");
   const board = byId("board");
+  const picker = byId("picker");
+  const finish = byId("finish");
+  const records = new Map();
   let state, draw;
   let current = 0;
 
@@ -24,18 +27,70 @@
     byId("stars").textContent = `${stars} / ${total}`;
     byId("moves").textContent = state.history.length;
     byId("undo").disabled = !state.history.length || won;
-    byId("hint").disabled = won;
+    byId("hint").lastChild.textContent = won ? "Results" : "Hint";
     byId("instructions").textContent = won ? "Every star is shining!"
       : stars === total ? "Connect the remaining paths to finish."
       : "Rotate the tiles to light every star.";
+    if (won) complete();
   }
 
+  function chooseLevel() {
+    const choices = byId("choices");
+    choices.replaceChildren();
+    let completed = 0;
+    Skies.names.forEach((name, i) => {
+      const button = document.createElement("button");
+      button.textContent = number(i);
+      button.title = name;
+      button.setAttribute("aria-current", i === current);
+      if (records.has(i)) {
+        completed++;
+        const best = document.createElement("small");
+        best.textContent = records.get(i) ? `${records.get(i)} moves` : "Solved";
+        button.append(best);
+      }
+      button.onclick = () => {
+        picker.close();
+        if (current !== i || state.light.won) load(i);
+      };
+      choices.append(button);
+    });
+    byId("progress").textContent = `${completed} of ${Skies.names.length} complete`;
+    picker.showModal();
+  }
+
+  function complete() {
+    const key = state.puzzle.day || current;
+    const moves = state.history.length;
+    const previous = records.get(key);
+    const improved = !state.hints && (!previous || moves < previous);
+    records.set(key, improved ? moves : previous || 0);
+    byId("summary").textContent = `${byId("title").textContent} · ${moves} moves · ${state.hints} hints`;
+    byId("record").textContent = improved ? "New personal best!"
+      : previous ? `Best without hints: ${previous} moves` : "Try it without hints to set a best.";
+    const hasNext = current !== null && current < Skies.names.length - 1;
+    byId("next").textContent = hasNext ? "Next level" : "Choose level";
+    byId("next").onclick = () => {
+      finish.close();
+      if (hasNext) load(current + 1);
+      else chooseLevel();
+    };
+    finish.showModal();
+  }
+
+  byId("again").onclick = () => {
+    finish.close();
+    load(current, state.puzzle);
+  };
+  byId("levels").onclick = chooseLevel;
+  byId("help").onclick = () => byId("guide").showModal();
   byId("reset").onclick = () => load(current, state.puzzle);
   byId("daily").onclick = () => load(null);
   byId("undo").onclick = () => {
     if (state.undo()) render();
   };
   byId("hint").onclick = () => {
+    if (state.light.won) return finish.showModal();
     if (!state.hint()) return;
     render();
     const tile = board.children[state.history.at(-1).i];
