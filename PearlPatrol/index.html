@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d98bb">
+  <title>Pearl Patrol</title>
+  <link rel="icon" href="sub.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="game.js"></script>
+  <script defer src="reef.js"></script>
+  <script defer src="scene.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <main>
+    <canvas id="reef" aria-hidden="true"></canvas>
+    <canvas id="ocean" aria-label="Submarine dive. Steer up and down to collect pearls and avoid jellyfish."></canvas>
+    <header>
+      <div class="badge" id="best">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5H2q0 8 6 8m10-8h4q0 8-6 8M12 16v4M7 21h10"/><path d="M6 3h12q0 13-6 13T6 3Z" fill="currentColor"/></svg>
+        Best <span id="high">0</span>
+      </div>
+      <div class="badge" id="stats" hidden>
+        <span id="hearts" aria-label="3 lives">♥♥♥</span>
+        <span id="score" aria-label="Score">0</span>
+        <span id="combo" hidden></span>
+      </div>
+      <div class="tools">
+        <button id="sound" class="round" aria-label="Sound" title="Sound" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9H7L13 4V20L7 15H3Z"/><path class="on" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path class="off" d="M17 10L22 15M17 15L22 10"/></svg>
+        </button>
+        <button id="help" class="round" aria-label="How to play" title="How to play">
+          <svg viewBox="0 0 24 24"><path d="M6.5 8c0-7 11-7 11 0 0 4-5.5 3.5-5.5 7M12 20v.1" stroke-width="3.5"/></svg>
+        </button>
+        <button id="pause" class="round" aria-label="Pause" title="Pause (P)" hidden>
+          <svg viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="5"/></svg>
+        </button>
+      </div>
+    </header>
+    <section id="intro">
+      <h1><img src="title.svg" alt="Pearl Patrol"></h1>
+      <img id="hero" src="sub.svg" alt="">
+      <button class="primary" id="start">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 3L21 12L5 21Z"/></svg>
+        Start dive
+      </button>
+      <p>Collect pearls. Dodge jellyfish.</p>
+    </section>
+    <button id="shield" class="badge" hidden>
+      <svg viewBox="0 0 24 24"><path d="M12 2L21 6Q21 18 12 22Q3 18 3 6Z"/><path d="M8 11L11 14L16 9"/></svg>
+      <span id="charge">Shield</span><kbd>Space</kbd>
+    </button>
+    <div id="steer" hidden>↑ ↓ or drag to steer</div>
+    <dialog id="panel" aria-labelledby="heading">
+      <h2 id="heading"></h2>
+      <div id="guide" hidden>
+        <p>Steer with <b>↑ ↓</b> or <b>W S</b>. You can also tap or drag anywhere in the water to change depth.</p>
+        <p>Collect six pearls in a row to boost your points. Keep going to reach <b>5×</b>. Missing a pearl breaks the streak.</p>
+        <p>Jellyfish cost one heart. Tap <b>Shield</b> or press <b>Space</b> for two seconds of protection. It takes eight more seconds to recharge.</p>
+        <p>Press <b>P</b> or <b>Esc</b> to pause.</p>
+      </div>
+      <p id="result"></p>
+      <button class="primary" id="proceed"></button>
+      <button id="copy" hidden>Copy score</button>
+      <button id="home">Back to title</button>
+    </dialog>
+  </main>
+</body>
+</html>
