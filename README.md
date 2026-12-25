@@ -11,3 +11,4 @@ Each game keeps its best score (or time) in the browser, can copy a short result
 - [Flappy](Flappy/): flap through the pipes.
 - [Tetris](Tetris/): rotate and clear lines.
 - [Starweave](Starweave/): rotate light paths to connect every star to the sun.
+- [Pearl Patrol](PearlPatrol/): pilot a submarine through pearl trails and dodge jellyfish.
