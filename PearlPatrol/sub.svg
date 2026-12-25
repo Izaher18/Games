@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 190">
+  <defs>
+    <linearGradient id="hull" x2="0" y2="1">
+      <stop stop-color="#fff790"/><stop offset=".32" stop-color="#ffdf39"/>
+      <stop offset=".7" stop-color="#ffb31f"/><stop offset="1" stop-color="#ef6826"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".45" stop-color="#9beeff"/><stop offset="1" stop-color="#3991bf"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".3" y2="1">
+      <stop stop-color="#12bcd9"/><stop offset=".5" stop-color="#0862aa"/><stop offset="1" stop-color="#0a386d"/>
+    </linearGradient>
+    <linearGradient id="red" x2="0" y2="1">
+      <stop stop-color="#ffae76"/><stop offset=".42" stop-color="#ff6455"/><stop offset="1" stop-color="#df3743"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#072f55" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Periscope, ballast and rear fins -->
+    <path fill="url(#rim)" d="M130 57V24Q130 9 148 9H177V28H152V57Z"/>
+    <rect x="165" y="4" width="23" height="29" rx="7" fill="url(#red)"/>
+    <path fill="url(#hull)" d="M107 67V51Q107 40 120 40H160Q174 40 174 55V67Z"/>
+    <rect x="106" y="154" width="120" height="26" rx="13" fill="url(#red)"/>
+    <path fill="url(#red)" d="M102 79Q53 39 42 54Q37 61 51 99L51 121Q36 157 45 162Q59 171 105 134Z"/>
+    <rect x="19" y="99" width="50" height="20" rx="9" fill="url(#rim)"/>
+    <path fill="url(#hull)" d="M19 111C-18 62 36 51 25 105C63 157 8 166 19 111Z"/>
+    <circle cx="22" cy="109" r="9" fill="url(#red)" stroke-width="4"/>
+    <path fill="url(#rim)" d="M81 78Q50 77 50 107T81 140Z"/>
+    <rect x="257" y="95" width="34" height="34" rx="12" fill="#fff7b1"/>
+    <path fill="url(#hull)" d="M65 108Q65 51 162 51H192C247 51 274 79 274 112C274 151 238 171 183 171C107 171 65 150 65 108Z"/>
+    <path fill="#fb8722" stroke="none" d="M71 122Q152 173 268 126Q250 170 160 167Q84 161 71 122"/>
+    <path fill="none" stroke="#fff8ae" stroke-width="8" d="M92 81Q110 64 143 64M155 64H162"/>
+    <path stroke="#ba591c" d="M90 105H106M89 116H105M93 127H109"/>
+    <circle cx="145" cy="110" r="24" fill="url(#rim)" stroke-width="5"/>
+    <circle cx="145" cy="110" r="15" fill="url(#glass)" stroke-width="4"/>
+    <path d="M137 107L142 102" stroke="white" stroke-width="4"/>
+    <!-- Cockpit -->
+    <circle cx="217" cy="111" r="48" fill="url(#rim)"/>
+    <circle cx="217" cy="111" r="37" fill="url(#glass)" stroke-width="4"/>
+    <g stroke="none" fill="#206089">
+      <circle cx="217" cy="69" r="2.6"/><circle cx="217" cy="153" r="2.6"/>
+      <circle cx="175" cy="111" r="2.6"/><circle cx="259" cy="111" r="2.6"/>
+    </g>
+    <path d="M191 98Q197 85 210 84" fill="none" stroke="#c5ffff" stroke-width="5"/>
+    <circle cx="218" cy="83" r="2.5" fill="white" stroke="none"/>
+    <g fill="#e0ffff" stroke="none">
+      <ellipse cx="208" cy="110" rx="4.6" ry="7.5"/>
+      <ellipse cx="237" cy="110" rx="4.6" ry="7.5"/>
+    </g>
+    <path d="M216 122Q223 131 230 122" stroke="#d6ffff" stroke-width="4" fill="none"/>
+    <path d="M197 121H202M241 121H246" stroke="#ff96a8" stroke-width="4"/>
+  </g>
+</svg>
