@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 706 126" stroke-linejoin="round" fill-rule="evenodd">
+  <defs>
+    <path id="p" d="M0 70V0H29Q55 0 55 25T27 51H21V70ZM21 16V34H25Q35 34 35 25T25 16Z"/>
+    <path id="e" d="M0 70V0H47V17H21V26H43V43H21V53H47V70Z"/>
+    <path id="a" d="M0 70 17 0H46L63 70H40L38 58H24L22 70ZM26 42H36L31 16Z"/>
+    <path id="r" d="M0 70V0H28Q55 0 55 23Q55 37 43 43L60 70H35L23 47H21V70ZM21 16V32H26Q35 32 35 24T26 16Z"/>
+    <path id="l" d="M0 0H22V52H46V70H0Z"/>
+    <path id="t" d="M0 0H57V19H39V70H18V19H0Z"/>
+    <path id="o" d="M31 -2Q62 -2 62 35T31 72Q0 72 0 35T31 -2ZM31 16Q22 16 22 35T31 54Q40 54 40 35T31 16Z"/>
+    <g id="pearl">
+      <use href="#p" transform="translate(15 32) rotate(-8)"/>
+      <use href="#e" transform="translate(76 24) rotate(-5)"/>
+      <use href="#a" transform="translate(128 20) rotate(-4)"/>
+      <use href="#r" transform="translate(197 15) rotate(-3)"/>
+      <use href="#l" transform="translate(260 12) rotate(-2)"/>
+    </g>
+    <g id="patrol">
+      <use href="#p" transform="translate(336 11)"/>
+      <use href="#a" transform="translate(391 11) rotate(2)"/>
+      <use href="#t" transform="translate(451 13) rotate(3)"/>
+      <use href="#r" transform="translate(515 17) rotate(4)"/>
+      <use href="#o" transform="translate(578 23) rotate(6)"/>
+      <use href="#l" transform="translate(647 31) rotate(8)"/>
+    </g>
+    <g id="words"><use href="#pearl"/><use href="#patrol"/></g>
+  </defs>
+  <use href="#words" stroke="#052d56" stroke-width="14" transform="translate(-1 10)"/>
+  <use href="#words" stroke="#052d56" stroke-width="14"/>
+  <use href="#pearl" fill="#67c6ed" transform="translate(0 5)"/>
+  <use href="#patrol" fill="#f07b20" transform="translate(0 5)"/>
+  <use href="#pearl" fill="#fffef5"/>
+  <use href="#patrol" fill="#ffdc43"/>
+</svg>
